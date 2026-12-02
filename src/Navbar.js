@@ -70,11 +70,26 @@ const Navbar = ({ darkMode, toggleTheme }) => {
             About
           </NavLink>
 
+          {/* Public blog submission link */}
+          <Link
+            to="/submit-blog"
+            className="nav-create"
+            onClick={closeMenu}
+          >
+            Submit a Blog <span>+</span>
+          </Link>
+
           {user ? (
             <>
-              <Link to="/create" className="nav-create" onClick={closeMenu}>
-                Write a Blog <span>+</span>
-              </Link>
+              {user.id === "f95d38f2-dcaa-4066-841d-c8af4916707a" && (
+                <Link
+                  to="/admin-submissions"
+                  className="nav-create"
+                  onClick={closeMenu}
+                >
+                  Approval Dashboard
+                </Link>
+              )}
 
               <button className="theme-toggle" onClick={handleLogout}>
                 Logout

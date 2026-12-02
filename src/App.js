@@ -11,7 +11,8 @@ import About from "./About";
 import Footer from "./Footer";
 import Saved from "./Saved";
 import Login from "./Login";
-
+import SubmitBlog from "./SubmitBlog";
+import AdminSubmissions from "./AdminSubmissions";
 
 function App() {
   const [darkMode, setDarkMode] = useState(() => {
@@ -50,6 +51,12 @@ function App() {
             <Route path="/blogs/:id">
               <BlogDetails />
             </Route>
+            <Route exact path="/submit-blog">
+  <SubmitBlog />
+</Route>
+<Route exact path="/admin-submissions">
+  <AdminSubmissions />
+</Route>
 
             <Route path="/edit/:id">
               <Edit />
