@@ -6,7 +6,7 @@ import { supabase } from "./supabaseClient";
 const Create = () => {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [author, setAuthor] = useState("Muzammil");
+  const [author, setAuthor] = useState("");
   const [category, setCategory] = useState("Programming");
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState("");
@@ -34,7 +34,7 @@ const Create = () => {
         {
           title,
           body,
-          author,
+          author: author.trim(),
           category
         }
       ]);
@@ -57,6 +57,7 @@ const Create = () => {
       </div>
 
       <form className="create-form" onSubmit={handleSubmit}>
+
         <div className="form-group">
           <label>Article Title</label>
           <input
@@ -97,14 +98,14 @@ const Create = () => {
         </div>
 
         <div className="form-group">
-          <label>Author</label>
-          <select
+          <label>Author Name</label>
+          <input
+            type="text"
+            placeholder="Enter author name..."
+            required
             value={author}
             onChange={(e) => setAuthor(e.target.value)}
-          >
-            <option value="Muzammil">Muzammil</option>
-            <option value="Tahir">Tahir</option>
-          </select>
+          />
         </div>
 
         {error && <p className="form-error">{error}</p>}
@@ -126,6 +127,7 @@ const Create = () => {
             {isPending ? "Publishing..." : "Publish Article →"}
           </button>
         </div>
+
       </form>
     </div>
   );
