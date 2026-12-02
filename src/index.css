@@ -1803,3 +1803,82 @@ body.dark-mode .edit-page .blog-form input::placeholder,
 body.dark-mode .edit-page .blog-form textarea::placeholder {
   color: #94a3b8 !important;
 }
+
+/* MOBILE NAVBAR */
+.mobile-menu-toggle {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .site-header {
+    position: relative;
+    z-index: 1000;
+  }
+
+  .navbar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  .mobile-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font-size: 25px;
+    cursor: pointer;
+  }
+
+  .nav-links {
+    display: none !important;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: 100%;
+    padding: 18px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    background: var(--card-bg, #ffffff);
+    border: 1px solid #e2e8f0;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  }
+
+  .nav-links.mobile-open {
+    display: flex !important;
+  }
+
+  .nav-links .nav-link,
+  .nav-links .nav-create,
+  .nav-links .theme-toggle {
+    display: flex;
+    width: 100%;
+    min-height: 42px;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+  }
+
+  body.dark-mode .nav-links {
+    background: #1e293b;
+    border-color: #334155;
+  }
+
+  body.dark-mode .mobile-menu-toggle {
+    color: #f8fafc;
+    border-color: #475569;
+  }
+}
+

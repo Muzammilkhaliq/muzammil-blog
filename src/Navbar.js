@@ -5,14 +5,13 @@ import { supabase } from "./supabaseClient";
 
 const Navbar = ({ darkMode, toggleTheme }) => {
   const [user, setUser] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    // Check whether owner is already logged in
     supabase.auth.getUser().then(({ data }) => {
       setUser(data.user);
     });
 
-    // Listen for login and logout changes
     const {
       data: { subscription }
     } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -22,12 +21,15 @@ const Navbar = ({ darkMode, toggleTheme }) => {
     return () => subscription.unsubscribe();
   }, []);
 
-  // Logout
+  const closeMenu = () => setMenuOpen(false);
+
   const handleLogout = async () => {
     const { error } = await supabase.auth.signOut();
 
     if (error) {
       alert("Could not log out. Please try again.");
+    } else {
+      closeMenu();
     }
   };
 
@@ -35,63 +37,61 @@ const Navbar = ({ darkMode, toggleTheme }) => {
     <header className="site-header">
       <nav className="navbar">
 
-        <Link to="/" className="brand">
+        <Link to="/" className="brand" onClick={closeMenu}>
           <span className="brand-icon">M</span>
           <span className="brand-name">
             Muzammil<span>Blog.</span>
           </span>
         </Link>
 
-        <div className="nav-links">
+        <button
+          className="mobile-menu-toggle"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle navigation menu"
+          aria-expanded={menuOpen}
+        >
+          {menuOpen ? "✕" : "☰"}
+        </button>
 
-          <NavLink
-            exact
-            to="/"
-            className="nav-link"
-            activeClassName="active"
-          >
+        <div className={`nav-links ${menuOpen ? "mobile-open" : ""}`}>
+
+          <NavLink exact to="/" className="nav-link"
+            activeClassName="active" onClick={closeMenu}>
             Home
           </NavLink>
 
-          <NavLink
-            to="/saved"
-            className="nav-link"
-            activeClassName="active"
-          >
+          <NavLink to="/saved" className="nav-link"
+            activeClassName="active" onClick={closeMenu}>
             Saved
           </NavLink>
 
-          <NavLink
-            to="/about"
-            className="nav-link"
-            activeClassName="active"
-          >
+          <NavLink to="/about" className="nav-link"
+            activeClassName="active" onClick={closeMenu}>
             About
           </NavLink>
 
           {user ? (
             <>
-              <Link to="/create" className="nav-create">
+              <Link to="/create" className="nav-create" onClick={closeMenu}>
                 Write a Blog <span>+</span>
               </Link>
 
-              <button
-                className="theme-toggle"
-                onClick={handleLogout}
-                title="Log out"
-              >
+              <button className="theme-toggle" onClick={handleLogout}>
                 Logout
               </button>
             </>
           ) : (
-            <Link to="/login" className="nav-create">
+            <Link to="/login" className="nav-create" onClick={closeMenu}>
               Owner Login
             </Link>
           )}
 
           <button
             className="theme-toggle"
-            onClick={toggleTheme}
+            onClick={() => {
+              toggleTheme();
+              closeMenu();
+            }}
             aria-label="Toggle dark and light mode"
             title="Change theme"
           >
