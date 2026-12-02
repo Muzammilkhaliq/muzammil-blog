@@ -3,9 +3,13 @@ import { useState, useEffect } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { supabase } from "./supabaseClient";
 
+const OWNER_ID = "f95d38f2-dcaa-4066-841d-c8af4916707a";
+
 const Navbar = ({ darkMode, toggleTheme }) => {
   const [user, setUser] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const isOwner = user?.id === OWNER_ID;
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -29,6 +33,7 @@ const Navbar = ({ darkMode, toggleTheme }) => {
     if (error) {
       alert("Could not log out. Please try again.");
     } else {
+      setUser(null);
       closeMenu();
     }
   };
@@ -55,22 +60,35 @@ const Navbar = ({ darkMode, toggleTheme }) => {
 
         <div className={`nav-links ${menuOpen ? "mobile-open" : ""}`}>
 
-          <NavLink exact to="/" className="nav-link"
-            activeClassName="active" onClick={closeMenu}>
+          <NavLink
+            exact
+            to="/"
+            className="nav-link"
+            activeClassName="active"
+            onClick={closeMenu}
+          >
             Home
           </NavLink>
 
-          <NavLink to="/saved" className="nav-link"
-            activeClassName="active" onClick={closeMenu}>
+          <NavLink
+            to="/saved"
+            className="nav-link"
+            activeClassName="active"
+            onClick={closeMenu}
+          >
             Saved
           </NavLink>
 
-          <NavLink to="/about" className="nav-link"
-            activeClassName="active" onClick={closeMenu}>
+          <NavLink
+            to="/about"
+            className="nav-link"
+            activeClassName="active"
+            onClick={closeMenu}
+          >
             About
           </NavLink>
 
-          {/* Public blog submission link */}
+          {/* Available to all visitors */}
           <Link
             to="/submit-blog"
             className="nav-create"
@@ -79,24 +97,37 @@ const Navbar = ({ darkMode, toggleTheme }) => {
             Submit a Blog <span>+</span>
           </Link>
 
-          {user ? (
+          {/* Admin-only links */}
+          {isOwner && (
             <>
-              {user.id === "f95d38f2-dcaa-4066-841d-c8af4916707a" && (
-                <Link
-                  to="/admin-submissions"
-                  className="nav-create"
-                  onClick={closeMenu}
-                >
-                  Approval Dashboard
-                </Link>
-              )}
+              <Link
+                to="/create"
+                className="nav-create"
+                onClick={closeMenu}
+              >
+                Write a Blog
+              </Link>
 
-              <button className="theme-toggle" onClick={handleLogout}>
-                Logout
-              </button>
+              <Link
+                to="/admin-submissions"
+                className="nav-create"
+                onClick={closeMenu}
+              >
+                Approval Dashboard
+              </Link>
             </>
+          )}
+
+          {user ? (
+            <button className="theme-toggle" onClick={handleLogout}>
+              Logout
+            </button>
           ) : (
-            <Link to="/login" className="nav-create" onClick={closeMenu}>
+            <Link
+              to="/login"
+              className="nav-create"
+              onClick={closeMenu}
+            >
               Owner Login
             </Link>
           )}

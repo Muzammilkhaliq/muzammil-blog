@@ -4,10 +4,13 @@ import { Link } from "react-router-dom";
 import BlogList from "./BlogList";
 import { supabase } from "./supabaseClient";
 
+const OWNER_ID = "f95d38f2-dcaa-4066-841d-c8af4916707a";
+
 const Home = () => {
   const [blogs, setBlogs] = useState(null);
   const [error, setError] = useState(null);
   const [isPending, setIsPending] = useState(true);
+  const [isOwner, setIsOwner] = useState(false);
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
@@ -23,6 +26,32 @@ const Home = () => {
     "Personal",
     "Other"
   ];
+
+  // Check whether the logged-in user is the owner
+  useEffect(() => {
+    let mounted = true;
+
+    const checkOwner = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+
+      if (mounted) {
+        setIsOwner(user?.id === OWNER_ID);
+      }
+    };
+
+    checkOwner();
+
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setIsOwner(session?.user?.id === OWNER_ID);
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   // Fetch articles from Supabase
   useEffect(() => {
@@ -115,9 +144,11 @@ const Home = () => {
               Explore Articles
             </a>
 
-            <Link to="/create" className="hero-secondary">
-              Write a Blog
-            </Link>
+            {isOwner && (
+              <Link to="/create" className="hero-secondary">
+                Write a Blog
+              </Link>
+            )}
           </div>
         </div>
 
@@ -139,7 +170,6 @@ const Home = () => {
           </div>
         </div>
 
-        {/* Search and Category Filters */}
         <div className="blog-filters">
           <input
             type="search"
@@ -183,7 +213,6 @@ const Home = () => {
                   title="All Articles"
                 />
 
-                {/* Pagination Controls */}
                 {totalPages > 1 && (
                   <div className="pagination">
                     <button
