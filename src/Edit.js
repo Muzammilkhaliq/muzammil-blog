@@ -1,58 +1,109 @@
 
 import { useState, useEffect } from "react";
 import { useHistory, useParams, Link } from "react-router-dom";
-import useFetch from "./usefetch";
+import { supabase } from "./supabaseClient";
 
 const Edit = () => {
   const { id } = useParams();
   const history = useHistory();
 
-  const { data: blog, isPending, error } = useFetch(
-    "http://localhost:8000/blogs/" + id
-  );
+  const [blog, setBlog] = useState(null);
+  const [isPending, setIsPending] = useState(true);
+  const [error, setError] = useState("");
 
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [author, setAuthor] = useState("Muzammil");
   const [category, setCategory] = useState("Programming");
+
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
 
+  // Fetch article from Supabase
   useEffect(() => {
-    if (blog) {
-      setTitle(blog.title);
-      setBody(blog.body);
-      setAuthor(blog.author);
-      setCategory(blog.category || "Programming");
-    }
-  }, [blog]);
+    let ignore = false;
 
-  const handleSubmit = (e) => {
+    const fetchBlog = async () => {
+      setIsPending(true);
+      setError("");
+
+      const { data, error } = await supabase
+        .from("blogs")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
+
+      if (ignore) return;
+
+      if (error) {
+        setError(error.message);
+      } else if (!data) {
+        setError("Article not found.");
+      } else {
+        setBlog(data);
+        setTitle(data.title);
+        setBody(data.body);
+        setAuthor(data.author);
+        setCategory(data.category || "Programming");
+      }
+
+      setIsPending(false);
+    };
+
+    fetchBlog();
+
+    return () => {
+      ignore = true;
+    };
+  }, [id]);
+
+  // Update article in Supabase
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
     setIsSaving(true);
     setSaveError("");
 
-    fetch("http://localhost:8000/blogs/" + id, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, body, author, category })
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Could not update article.");
-        }
+    const { data: { user }, error: authError } =
+      await supabase.auth.getUser();
 
-        history.push("/blogs/" + id);
+    if (authError || !user) {
+      setSaveError("Please log in as the website owner before editing.");
+      setIsSaving(false);
+      return;
+    }
+
+    const { error } = await supabase
+      .from("blogs")
+      .update({
+        title,
+        body,
+        author,
+        category,
+        updated_at: new Date().toISOString()
       })
-      .catch((err) => {
-        setSaveError(err.message);
-        setIsSaving(false);
-      });
+      .eq("id", id);
+
+    if (error) {
+      setSaveError(error.message);
+      setIsSaving(false);
+      return;
+    }
+
+    history.push("/blogs/" + id);
   };
 
-  if (isPending) return <p className="status-message">Loading article...</p>;
-  if (error) return <p className="status-message">{error}</p>;
-  if (!blog) return <p className="status-message">Article not found.</p>;
+  if (isPending) {
+    return <p className="status-message">Loading article...</p>;
+  }
+
+  if (error) {
+    return <p className="status-message">{error}</p>;
+  }
+
+  if (!blog) {
+    return <p className="status-message">Article not found.</p>;
+  }
 
   return (
     <div className="create edit-page">

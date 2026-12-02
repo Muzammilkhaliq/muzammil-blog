@@ -1,43 +1,51 @@
 
 import { useState } from "react";
 import { useHistory } from "react-router-dom";
+import { supabase } from "./supabaseClient";
 
 const Create = () => {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [author, setAuthor] = useState("Muzammil");
+  const [category, setCategory] = useState("Programming");
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState("");
-const [category, setCategory] = useState("Programming");
+
   const history = useHistory();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
-    const blog = { title, body, author, category };
 
     setIsPending(true);
     setError("");
 
-    fetch("http://localhost:8000/blogs", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(blog)
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Could not create blog.");
-        }
+    const { data: { user }, error: authError } =
+      await supabase.auth.getUser();
 
-        return response.json();
-      })
-      .then(() => {
-        history.push("/");
-      })
-      .catch((err) => {
-        setError(err.message);
-        setIsPending(false);
-      });
+    if (authError || !user) {
+      setError("Please log in as the website owner before publishing.");
+      setIsPending(false);
+      return;
+    }
+
+    const { error: insertError } = await supabase
+      .from("blogs")
+      .insert([
+        {
+          title,
+          body,
+          author,
+          category
+        }
+      ]);
+
+    if (insertError) {
+      setError(insertError.message);
+      setIsPending(false);
+      return;
+    }
+
+    history.push("/");
   };
 
   return (
@@ -73,20 +81,21 @@ const [category, setCategory] = useState("Programming");
           />
           <small>{body.length} characters</small>
         </div>
-    <div className="form-group">
-  <label>Category</label>
-  <select
-    value={category}
-    onChange={(e) => setCategory(e.target.value)}
-  >
-    <option value="Programming">Programming</option>
-    <option value="Web Development">Web Development</option>
-    <option value="JavaScript">JavaScript</option>
-    <option value="Personal">Personal</option>
-    <option value="Other">Other</option>
 
-  </select>
-</div>
+        <div className="form-group">
+          <label>Category</label>
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            <option value="Programming">Programming</option>
+            <option value="Web Development">Web Development</option>
+            <option value="JavaScript">JavaScript</option>
+            <option value="Personal">Personal</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
         <div className="form-group">
           <label>Author</label>
           <select
@@ -101,11 +110,19 @@ const [category, setCategory] = useState("Programming");
         {error && <p className="form-error">{error}</p>}
 
         <div className="form-actions">
-          <button type="button" className="cancel-button" onClick={() => history.push("/")}>
+          <button
+            type="button"
+            className="cancel-button"
+            onClick={() => history.push("/")}
+          >
             Cancel
           </button>
 
-          <button type="submit" className="publish-button" disabled={isPending}>
+          <button
+            type="submit"
+            className="publish-button"
+            disabled={isPending}
+          >
             {isPending ? "Publishing..." : "Publish Article →"}
           </button>
         </div>

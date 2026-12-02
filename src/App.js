@@ -10,6 +10,8 @@ import Edit from "./Edit";
 import About from "./About";
 import Footer from "./Footer";
 import Saved from "./Saved";
+import Login from "./Login";
+
 
 function App() {
   const [darkMode, setDarkMode] = useState(() => {
@@ -54,6 +56,9 @@ function App() {
             </Route>
             <Route exact path="/saved">
   <Saved />
+</Route>
+<Route exact path="/login">
+  <Login />
 </Route>
 
             <Route path="*">

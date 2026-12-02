@@ -1471,3 +1471,335 @@ body.dark-mode {
 .dark-theme .edit-page .form-actions {
   color: #eeeeee;
 }
+
+/* ===== OWNER LOGIN PAGE ===== */
+
+.owner-login-page {
+  min-height: 75vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 60px 20px;
+}
+
+.owner-login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 42px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 20px;
+  background: var(--card-bg, #ffffff);
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.07);
+}
+
+.login-brand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  margin-bottom: 38px;
+}
+
+.login-heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.login-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 25px;
+}
+
+.login-heading h2 {
+  font-size: 28px;
+  margin-bottom: 9px;
+}
+
+.login-heading p {
+  color: var(--text-secondary, #777);
+  font-size: 14px;
+}
+
+.owner-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.login-field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.login-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 15px;
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.login-field input:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.password-wrapper {
+  position: relative;
+}
+
+.password-wrapper input {
+  padding-right: 65px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #6366f1;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.owner-login-button {
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #4f46e5;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.owner-login-button:hover {
+  background: #4338ca;
+  transform: translateY(-1px);
+}
+
+.owner-login-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.login-error {
+  color: #dc2626;
+  font-size: 13px;
+  margin: 0;
+}
+
+.login-footer {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color, #eee);
+  text-align: center;
+}
+
+.login-footer a {
+  color: #6366f1;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.login-footer p {
+  margin-top: 15px;
+  color: var(--text-secondary, #888);
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .owner-login-card {
+    padding: 28px 22px;
+  }
+
+  .login-heading h2 {
+    font-size: 24px;
+  }
+}
+
+.dark-theme .owner-login-card {
+  background: var(--card-bg, #1f2937);
+  border-color: var(--border-color, #374151);
+}
+
+
+/* Fix owner login card in dark mode */
+.dark-theme .owner-login-card {
+  background: #1e293b !important;
+  color: #f1f5f9;
+  border-color: #334155 !important;
+}
+
+.dark-theme .owner-login-card .login-heading p,
+.dark-theme .owner-login-card .login-footer p {
+  color: #cbd5e1;
+}
+
+.dark-theme .owner-login-card .login-field input {
+  background: #0f172a;
+  color: #f1f5f9;
+  border-color: #475569;
+}
+
+.dark-theme .owner-login-card .login-field input::placeholder {
+  color: #94a3b8;
+}
+
+.dark-theme .owner-login-card .login-footer {
+  border-color: #334155;
+}
+
+
+/* CREATE ARTICLE FORM — DARK MODE */
+
+body.dark-mode .create-form {
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+body.dark-mode .create-form label {
+  color: #f1f5f9 !important;
+}
+
+body.dark-mode .create-form input,
+body.dark-mode .create-form textarea,
+body.dark-mode .create-form select {
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #475569 !important;
+}
+
+body.dark-mode .create-form input::placeholder,
+body.dark-mode .create-form textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+body.dark-mode .create-form small {
+  color: #cbd5e1 !important;
+}
+
+body.dark-mode .create-form select option {
+  background: #1e293b;
+  color: #f1f5f9;
+}
+
+/* OWNER ARTICLE ACTIONS */
+
+.owner-article-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+.owner-article-actions .edit-button,
+.owner-article-actions .delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 19px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.owner-article-actions .edit-button {
+  background: #d9445d;
+  color: white;
+  border: 1px solid #d9445d;
+}
+
+.owner-article-actions .edit-button:hover {
+  background:#d9445d;
+}
+
+.owner-article-actions .delete-button {
+  background: #d9445d;
+  color: white;
+  
+}
+
+.owner-article-actions .delete-button:hover {
+  background:#d9445d;
+}
+
+.owner-article-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* EDIT BLOG PAGE — DARK MODE */
+
+body.dark-mode .edit-page h1,
+body.dark-mode .edit-page h2,
+body.dark-mode .edit-page p,
+body.dark-mode .edit-page label {
+  color: #f1f5f9 !important;
+}
+
+body.dark-mode .edit-page .section-label,
+body.dark-mode .edit-page small {
+  color: #cbd5e1 !important;
+}
+
+/* EDIT ARTICLE — DARK MODE HEADING FIX */
+
+body.dark-mode .edit-page .form-heading h2 {
+  color: #f8fafc !important;
+}
+
+body.dark-mode .edit-page .form-heading p {
+  color: #cbd5e1 !important;
+}
+
+body.dark-mode .edit-page .form-heading .section-label {
+  color: #a5b4fc !important;
+}
+
+/* Edit form labels */
+body.dark-mode .edit-page .blog-form label {
+  color: #f1f5f9 !important;
+}
+
+/* Edit form fields */
+body.dark-mode .edit-page .blog-form input,
+body.dark-mode .edit-page .blog-form textarea,
+body.dark-mode .edit-page .blog-form select {
+  color: #f8fafc !important;
+  background-color: #0f172a !important;
+  border-color: #475569 !important;
+}
+
+body.dark-mode .edit-page .blog-form input::placeholder,
+body.dark-mode .edit-page .blog-form textarea::placeholder {
+  color: #94a3b8 !important;
+}

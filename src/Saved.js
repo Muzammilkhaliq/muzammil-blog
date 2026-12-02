@@ -1,12 +1,14 @@
 
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import useFetch from "./usefetch";
+import { supabase } from "./supabaseClient";
 
 const Saved = () => {
-  const { data: blogs, isPending, error } = useFetch(
-    "http://localhost:8000/blogs"
-  );
+  const [blogs, setBlogs] = useState([]);
+  const [isPending, setIsPending] = useState(true);
+  const [error, setError] = useState("");
 
+  // Read saved article IDs from localStorage
   let savedIds = [];
 
   try {
@@ -15,9 +17,40 @@ const Saved = () => {
     savedIds = [];
   }
 
-  const savedBlogs = blogs
-    ? blogs.filter((blog) => savedIds.includes(String(blog.id)))
-    : [];
+  // Fetch articles from Supabase
+  useEffect(() => {
+    let ignore = false;
+
+    const fetchBlogs = async () => {
+      setIsPending(true);
+      setError("");
+
+      const { data, error } = await supabase
+        .from("blogs")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (ignore) return;
+
+      if (error) {
+        setError(error.message);
+      } else {
+        setBlogs(data || []);
+      }
+
+      setIsPending(false);
+    };
+
+    fetchBlogs();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  const savedBlogs = blogs.filter((blog) =>
+    savedIds.includes(String(blog.id))
+  );
 
   return (
     <div className="saved-page">
@@ -31,7 +64,7 @@ const Saved = () => {
 
       {error && <p>{error}</p>}
 
-      {!isPending && savedBlogs.length === 0 && (
+      {!isPending && !error && savedBlogs.length === 0 && (
         <div className="empty-saved">
           <h2>No saved articles yet</h2>
           <p>Explore the blog and save articles you enjoy.</p>

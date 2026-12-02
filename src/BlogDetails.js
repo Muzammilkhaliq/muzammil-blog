@@ -1,25 +1,85 @@
 
 import { useState, useEffect } from "react";
 import { Link, useHistory, useParams } from "react-router-dom";
-import useFetch from "./usefetch";
+import { supabase } from "./supabaseClient";
+
+const OWNER_ID = "f95d38f2-dcaa-4066-841d-c8af4916707a";
 
 const BlogDetails = () => {
   const { id } = useParams();
   const history = useHistory();
 
-  // Fetch current article
-  const { data: blog, error, isPending } = useFetch(
-    "http://localhost:8000/blogs/" + id
-  );
-
-  // Fetch all articles
-  const { data: allBlogs } = useFetch(
-    "http://localhost:8000/blogs"
-  );
-
+  const [blog, setBlog] = useState(null);
+  const [allBlogs, setAllBlogs] = useState([]);
+  const [error, setError] = useState("");
+  const [isPending, setIsPending] = useState(true);
+  const [isOwner, setIsOwner] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+
   const [readingProgress, setReadingProgress] = useState(0);
   const [shareStatus, setShareStatus] = useState("");
+
+  // Check whether the logged-in user is the owner
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      setIsOwner(data.user?.id === OWNER_ID);
+    });
+
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setIsOwner(session?.user?.id === OWNER_ID);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  // Fetch articles from Supabase
+  useEffect(() => {
+    let ignore = false;
+
+    const fetchBlogs = async () => {
+      setIsPending(true);
+      setError("");
+
+      const [articleResult, allBlogsResult] = await Promise.all([
+        supabase
+          .from("blogs")
+          .select("*")
+          .eq("id", id)
+          .maybeSingle(),
+
+        supabase
+          .from("blogs")
+          .select("*")
+          .order("created_at", { ascending: false })
+      ]);
+
+      if (ignore) return;
+
+      if (articleResult.error) {
+        setError(articleResult.error.message);
+      } else if (!articleResult.data) {
+        setError("Article not found.");
+      } else {
+        setBlog(articleResult.data);
+      }
+
+      if (allBlogsResult.error) {
+        setError(allBlogsResult.error.message);
+      } else {
+        setAllBlogs(allBlogsResult.data || []);
+      }
+
+      setIsPending(false);
+    };
+
+    fetchBlogs();
+
+    return () => {
+      ignore = true;
+    };
+  }, [id]);
 
   // Bookmark State
   const [savedArticles, setSavedArticles] = useState(() => {
@@ -48,6 +108,8 @@ const BlogDetails = () => {
 
   // Share Article
   const handleShare = async () => {
+    if (!blog) return;
+
     const articleUrl = window.location.href;
 
     const shareData = {
@@ -56,30 +118,50 @@ const BlogDetails = () => {
       url: articleUrl
     };
 
-    // Try native sharing first
     if (navigator.share) {
       try {
         await navigator.share(shareData);
         return;
       } catch (error) {
-        // Do not show an error if the user cancels sharing
-        if (error.name === "AbortError") {
-          return;
-        }
+        if (error.name === "AbortError") return;
       }
     }
 
-    // Copy link if native sharing is unavailable
     try {
       await navigator.clipboard.writeText(articleUrl);
       setShareStatus("Link Copied!");
 
-      setTimeout(() => {
-        setShareStatus("");
-      }, 2500);
+      setTimeout(() => setShareStatus(""), 2500);
     } catch {
       window.prompt("Copy your article link:", articleUrl);
     }
+  };
+
+  // Delete Article
+  const handleDelete = async () => {
+    if (!blog || !isOwner) return;
+
+    const confirmed = window.confirm(
+      "Are you sure you want to permanently delete this article?"
+    );
+
+    if (!confirmed) return;
+
+    setIsDeleting(true);
+    setError("");
+
+    const { error: deleteError } = await supabase
+      .from("blogs")
+      .delete()
+      .eq("id", id);
+
+    if (deleteError) {
+      setError(deleteError.message);
+      setIsDeleting(false);
+      return;
+    }
+
+    history.push("/");
   };
 
   // Reading Progress Logic
@@ -110,41 +192,15 @@ const BlogDetails = () => {
   }, [id, blog]);
 
   // Find Related Articles
-  const relatedBlogs = allBlogs && blog
+  const relatedBlogs = blog
     ? allBlogs
         .filter(
           (item) =>
-            String(item.id) !== id &&
+            String(item.id) !== String(id) &&
             item.category === blog.category
         )
         .slice(0, 3)
     : [];
-
-  // Delete Article Logic
-  const handleDelete = () => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this article?"
-    );
-
-    if (!confirmDelete) return;
-
-    setIsDeleting(true);
-
-    fetch("http://localhost:8000/blogs/" + id, {
-      method: "DELETE"
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Could not delete the article.");
-        }
-
-        history.push("/");
-      })
-      .catch(() => {
-        setIsDeleting(false);
-        alert("Something went wrong. Please try again.");
-      });
-  };
 
   return (
     <div className="blog-details">
@@ -159,7 +215,6 @@ const BlogDetails = () => {
 
       {blog && (
         <>
-          {/* Reading Progress Bar */}
           <div className="reading-progress-track">
             <div
               className="reading-progress-bar"
@@ -173,7 +228,6 @@ const BlogDetails = () => {
               ← Back to articles
             </Link>
 
-            {/* Article Header */}
             <div className="article-header">
               <span className="article-label">
                 BLOG ARTICLE
@@ -185,7 +239,6 @@ const BlogDetails = () => {
                 Written by <strong>{blog.author}</strong>
               </p>
 
-              {/* Estimated Reading Time */}
               <p className="reading-time">
                 {Math.max(
                   1,
@@ -195,7 +248,6 @@ const BlogDetails = () => {
                 )} min read
               </p>
 
-              {/* Bookmark and Share Buttons */}
               <div className="article-extra-actions">
 
                 <button
@@ -213,11 +265,33 @@ const BlogDetails = () => {
                 </button>
 
               </div>
+
+              {/* Owner Controls */}
+              {isOwner && (
+                <div className="owner-article-actions">
+
+                  <Link
+                    to={`/edit/${id}`}
+                    className="edit-button"
+                  >
+                    ✎ Edit Article
+                  </Link>
+
+                  <button
+                    className="delete-button"
+                    onClick={handleDelete}
+                    disabled={isDeleting}
+                  >
+                    {isDeleting ? "Deleting..." : "Delete Article"}
+                  </button>
+
+                </div>
+              )}
+
             </div>
 
             <div className="article-divider"></div>
 
-            {/* Article Content */}
             <div className="article-body">
               {blog.body.split("\n").map((paragraph, index) => (
                 paragraph.trim() && (
@@ -226,7 +300,6 @@ const BlogDetails = () => {
               ))}
             </div>
 
-            {/* Related Articles */}
             {relatedBlogs.length > 0 && (
               <section className="related-articles">
                 <h2>Related Articles</h2>
@@ -260,24 +333,6 @@ const BlogDetails = () => {
                 </div>
               </section>
             )}
-
-            {/* Edit and Delete Actions */}
-            <div className="article-actions">
-              <Link
-                to={`/edit/${blog.id}`}
-                className="edit-button"
-              >
-                Edit Article
-              </Link>
-
-              <button
-                onClick={handleDelete}
-                disabled={isDeleting}
-                className="delete-button"
-              >
-                {isDeleting ? "Deleting..." : "Delete Article"}
-              </button>
-            </div>
 
           </article>
         </>

@@ -2,12 +2,12 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import BlogList from "./BlogList";
-import useFetch from "./usefetch";
+import { supabase } from "./supabaseClient";
 
 const Home = () => {
-  const { data: blogs, error } = useFetch(
-    "http://localhost:8000/blogs"
-  );
+  const [blogs, setBlogs] = useState(null);
+  const [error, setError] = useState(null);
+  const [isPending, setIsPending] = useState(true);
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
@@ -23,6 +23,35 @@ const Home = () => {
     "Personal",
     "Other"
   ];
+
+  // Fetch articles from Supabase
+  useEffect(() => {
+    let ignore = false;
+
+    const fetchBlogs = async () => {
+      const { data, error } = await supabase
+        .from("blogs")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (ignore) return;
+
+      if (error) {
+        setError(error.message);
+        setBlogs([]);
+      } else {
+        setBlogs(data);
+      }
+
+      setIsPending(false);
+    };
+
+    fetchBlogs();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   // Filter Articles
   const filteredBlogs = blogs
@@ -132,10 +161,16 @@ const Home = () => {
         </div>
 
         {error && (
-          <p className="status-message">{error}</p>
+          <p className="status-message">
+            Failed to load articles: {error}
+          </p>
         )}
 
-        {blogs && (
+        {isPending && (
+          <p className="status-message">Loading articles...</p>
+        )}
+
+        {!isPending && !error && blogs && (
           <>
             <p className="results-count">
               {filteredBlogs.length} article(s) found
@@ -143,7 +178,6 @@ const Home = () => {
 
             {filteredBlogs.length > 0 ? (
               <>
-                {/* Current Page Articles */}
                 <BlogList
                   blogs={currentBlogs}
                   title="All Articles"
@@ -152,7 +186,6 @@ const Home = () => {
                 {/* Pagination Controls */}
                 {totalPages > 1 && (
                   <div className="pagination">
-
                     <button
                       onClick={handlePrevious}
                       disabled={currentPage === 1}
@@ -172,7 +205,6 @@ const Home = () => {
                     >
                       Next →
                     </button>
-
                   </div>
                 )}
               </>

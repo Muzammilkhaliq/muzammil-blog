@@ -1,7 +1,36 @@
 
+import { useState, useEffect } from "react";
 import { Link, NavLink } from "react-router-dom";
+import { supabase } from "./supabaseClient";
 
 const Navbar = ({ darkMode, toggleTheme }) => {
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    // Check whether owner is already logged in
+    supabase.auth.getUser().then(({ data }) => {
+      setUser(data.user);
+    });
+
+    // Listen for login and logout changes
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user || null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  // Logout
+  const handleLogout = async () => {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      alert("Could not log out. Please try again.");
+    }
+  };
+
   return (
     <header className="site-header">
       <nav className="navbar">
@@ -14,6 +43,7 @@ const Navbar = ({ darkMode, toggleTheme }) => {
         </Link>
 
         <div className="nav-links">
+
           <NavLink
             exact
             to="/"
@@ -22,13 +52,15 @@ const Navbar = ({ darkMode, toggleTheme }) => {
           >
             Home
           </NavLink>
-<NavLink
-  to="/saved"
-  className="nav-link"
-  activeClassName="active"
->
-  Saved
-</NavLink>
+
+          <NavLink
+            to="/saved"
+            className="nav-link"
+            activeClassName="active"
+          >
+            Saved
+          </NavLink>
+
           <NavLink
             to="/about"
             className="nav-link"
@@ -37,9 +69,25 @@ const Navbar = ({ darkMode, toggleTheme }) => {
             About
           </NavLink>
 
-          <Link to="/create" className="nav-create">
-            Write a Blog <span>+</span>
-          </Link>
+          {user ? (
+            <>
+              <Link to="/create" className="nav-create">
+                Write a Blog <span>+</span>
+              </Link>
+
+              <button
+                className="theme-toggle"
+                onClick={handleLogout}
+                title="Log out"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <Link to="/login" className="nav-create">
+              Owner Login
+            </Link>
+          )}
 
           <button
             className="theme-toggle"
