@@ -1,0 +1,45 @@
+{
+  "blogs": [
+    {
+      "title": "Why React is Popular Among Developers",
+      "body": "React is a JavaScript library used to build interactive and dynamic user interfaces. It was developed by Meta and is widely used in modern web applications.\n\nOne of React's biggest advantages is its component-based architecture. Developers can divide a website into smaller reusable components.\n\nFor example, a blog website can have separate components for its Navbar, Blog Card, Footer, and Sidebar.\n\nReact also provides useful features such as:\n- Reusable components\n- State management\n- React Hooks\n- Efficient UI updates\n- Routing through additional libraries\nConclusion: React makes it easier to organize and maintain large frontend applications.",
+      "author": "Muzammil",
+      "id": "1"
+    },
+    {
+      "title": "Getting Started with Web Development",
+      "body": "Web development is one of the most exciting skills you can learn today. Almost every business, organization, and individual needs a website to share information or provide services.\n\nWeb development is generally divided into three main technologies:\n- HTML: Provides the structure of a webpage.\n- CSS: Controls the design, layout, and appearance.\n- JavaScript: Adds functionality and interactivity.\nBeginners should start by learning these three technologies before moving towards advanced frameworks like React.\n\nThe most important thing is consistent practice. Start with small projects, experiment with different designs, and gradually improve your skills.\n\nConclusion: You don't need to become an expert overnight. Start small, practise regularly, and keep building.",
+      "author": "Muzammil",
+      "id": "b589p5i"
+    },
+    {
+      "title": "7 Habits of Successful Students",
+      "body": "Success in education is not only about studying for long hours. It is also about developing good habits and using time effectively.\n\nHere are seven habits that can improve your academic performance:\n1. Create a daily study schedule.\n2. Set realistic learning goals.\n3. Avoid unnecessary distractions.\n4. Take short breaks between study sessions.\n5. Practise what you learn.\n6. Review your previous lessons.\n7. Maintain a healthy sleep routine.\nRemember that progress takes time. Even one hour of focused learning every day can produce meaningful results.\n\nConclusion: Build good habits today to create better opportunities for tomorrow.",
+      "author": "Muzammil",
+      "category": "Personal",
+      "id": "Fa3ResC"
+    },
+    {
+      "title": "How Artificial Intelligence is Changing the World",
+      "body": "Artificial Intelligence, commonly known as AI, is changing how people work, communicate, and solve problems.\n\nAI systems can analyse large amounts of information, recognize patterns, and assist people with different tasks.\n\nSome important applications include:\n- Education: Personalized learning and AI tutors.\n- Healthcare: Medical research and image analysis.\n- Business: Customer support and data analysis.\n- Transportation: Navigation and autonomous driving research.\nAlthough AI offers many opportunities, it also introduces challenges involving privacy, security, and responsible use.\n\nConclusion: Understanding AI and learning how to use it responsibly will become increasingly valuable.\n\nArticle 5: How to Stay Productive Every Day\n\nProductivity is not about staying busy all day. It is about completing important tasks effectively.\n\nStart your day by identifying three important tasks. Focus on completing them before moving towards less important activities.\n\nHere are some useful strategies:\n- Plan your day in advance.\n- Break large tasks into smaller steps.\n- Keep your phone away while studying.\n- Use a to-do list.\n- Take regular breaks.\n- Track your progress.\nAvoid trying to do everything at once. Focus on one task at a time.\n\nConclusion: Consistency and discipline are more important than occasional bursts of motivation.",
+      "author": "Mubashir",
+      "category": "Programming",
+      "id": "x-1-mXH"
+    },
+    {
+      "title": "How to Stay Productive Every Day",
+      "body": "Productivity is not about staying busy all day. It is about completing important tasks effectively.\n\nStart your day by identifying three important tasks. Focus on completing them before moving towards less important activities.\n\nHere are some useful strategies:\n- Plan your day in advance.\n- Break large tasks into smaller steps.\n- Keep your phone away while studying.\n- Use a to-do list.\n- Take regular breaks.\n- Track your progress.\nAvoid trying to do everything at once. Focus on one task at a time.\n\nConclusion: Consistency and discipline are more important than occasional bursts of motivation.",
+      "author": "Muzammil",
+      "category": "Other",
+      "id": "IpXelkz"
+    },
+    {
+      "title": "The Roadmap to Becoming a Full-Stack Developer",
+      "body": "A full-stack developer works with both frontend and backend technologies. This means they can build the user interface as well as the server-side functionality of a web application.\n\nA beginner can follow this learning roadmap:\n\nStep 1: HTML and CSS\n\nLearn how to structure webpages and create responsive designs.\n\nStep 2: JavaScript\n\nUnderstand variables, functions, arrays, objects, loops, and asynchronous programming.\n\nStep 3: React\n\nLearn components, props, state, hooks, and routing.\n\nStep 4: Backend Development\n\nLearn Node.js and Express to create server-side applications and APIs.\n\nStep 5: Databases\n\nUnderstand how to store and retrieve information using MongoDB or PostgreSQL.\n\nStep 6: Build Projects\n\nCreate practical projects such as blog websites, task managers, and e-commerce applications.\n\nConclusion: Becoming a full-stack developer requires patience and consistent practice. Focus on understanding concepts instead of simply copying code.",
+      "author": "Tahir",
+      "category": "Programming",
+      "id": "hM-S5VR"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
